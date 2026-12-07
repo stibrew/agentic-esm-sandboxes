@@ -1,0 +1,22 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# gb10 needs aarch64 and the NVHPC base; it is built on the Spark.
+jobs:
+  gcc:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t agenticon:gcc gcc/
+      - name: harness test suite inside the image
+        run: |
+          git clone --depth 1 https://github.com/stibrew/agenticon-harness harness
+          docker run --rm -v "$PWD/harness":/work agenticon:gcc \
+            bash -c 'claude --version && opencode --version && mpirun -n 2 true && python3 -m unittest discover -s tests -t .'
