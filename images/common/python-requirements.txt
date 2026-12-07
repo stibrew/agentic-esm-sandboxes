@@ -1,0 +1,12 @@
+# Python on PATH inside every sandbox (/opt/venv). What the harness CLIs and
+# `icon verify` import (agenticon-harness pixi.toml), plus what ICON's mkexp
+# run scripts use. build-icon.sh makes its own venv for YAC's binding and
+# hiopy, so cython and the like are not needed here.
+numpy
+xarray
+zarr>=3
+netCDF4
+pyyaml
+jinja2>=3.1
+isodate
+six
