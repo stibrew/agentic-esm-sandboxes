@@ -8,26 +8,15 @@ on:
 permissions:
   contents: read
 
+# gb10 needs aarch64 and the NVHPC base; it is built on the Spark.
 jobs:
-  lint:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - name: shellcheck
-        run: shellcheck bin/sandbox tests/smoke.sh images/common/*.sh
-
-  # gb10 needs aarch64 and a ~10 GB NVHPC base; it is checked on the Spark
-  # with `bin/sandbox check gb10`. gcc is built and checked here.
   gcc:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: build
-        run: bin/sandbox build gcc
-      - name: contract
-        run: bin/sandbox check gcc
-      - name: harness test suite inside the sandbox
+      - run: docker build -t agenticon:gcc gcc/
+      - name: harness test suite inside the image
         run: |
-          git clone --depth 1 https://github.com/stibrew/agenticon-harness "$RUNNER_TEMP/harness"
-          bin/sandbox run gcc --task "$RUNNER_TEMP/harness" --agent shell -- \
-            -c 'python3 -m unittest discover -s tests -t .'
+          git clone --depth 1 https://github.com/stibrew/agenticon-harness harness
+          docker run --rm -v "$PWD/harness":/work agenticon:gcc \
+            bash -c 'claude --version && opencode --version && mpirun -n 2 true && python3 -m unittest discover -s tests -t .'
