@@ -107,8 +107,9 @@ cmd_run() {
 
     [ -n "${task}" ] || die "run: --task DIR (a clone of agenticon-harness) is required"
     task="$(cd "${task}" 2>/dev/null && pwd)" || die "--task: no such directory"
-    [ -x "${task}/agenticon" ] && [ -f "${task}/AGENTS.md" ] \
-        || die "--task ${task} is not an agenticon-harness clone (no ./agenticon, AGENTS.md)"
+    if [ ! -x "${task}/agenticon" ] || [ ! -f "${task}/AGENTS.md" ]; then
+        die "--task ${task} is not an agenticon-harness clone (no ./agenticon, AGENTS.md)"
+    fi
 
     local cmd
     case "${agent}" in
